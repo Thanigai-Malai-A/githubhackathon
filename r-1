@@ -1,0 +1,3 @@
+npx create-next-app@latest github-analyzer --typescript --tailwind --eslint
+cd github-analyzer
+npm install lucide-react clsx tailwind-merge
