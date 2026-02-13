@@ -1,0 +1,26 @@
+export async function POST(req: Request) {
+  const { username } = await req.json();
+
+  // 1. Fetch GitHub Data
+  const userRes = await fetch(`https://api.github.com{username}`);
+  const reposRes = await fetch(`https://api.github.com{username}/repos?sort=updated&per_page=5`);
+
+  const userData = await userRes.json();
+  const reposData = await reposRes.json();
+
+  // 2. Simple Scoring Logic (You can expand this)
+  const repoCount = userData.public_repos;
+  const hasBio = userData.bio ? 20 : 0;
+  const hasReadme = reposData.some((r: any) => r.has_pages || r.description) ? 30 : 0;
+  const totalScore = Math.min(repoCount * 5 + hasBio + hasReadme, 100);
+
+  return Response.json({
+    score: totalScore,
+    stats: { repos: repoCount, followers: userData.followers },
+    suggestions: [
+      repoCount < 5 ? "Add more original projects." : "Great project volume!",
+      !userData.bio ? "Add a professional bio to your profile." : "Profile bio looks good.",
+      "Ensure all top repositories have a detailed README.md."
+    ]
+  });
+}
